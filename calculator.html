@@ -1,0 +1,925 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOSHINGHO 3D Printing Calculator</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+:root {
+  --bg: #101b29;
+  --panel: #19283a;
+  --panel2: #21344a;
+  --border: #344a62;
+  --blue: #83b9ed;
+  --blue2: #b8d9f8;
+  --text: #edf5fc;
+  --muted: #9eb2c8;
+  --green: #8dd9b0;
+  --red: #f19b9b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 28px 16px 50px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.container {
+  max-width: 1050px;
+  margin: auto;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.logo {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: var(--blue2);
+}
+
+.logo-sub {
+  color: var(--muted);
+  letter-spacing: 4px;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.tagline {
+  color: var(--blue);
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-top: 12px;
+}
+
+.section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 23px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+
+.section h2 {
+  font-size: 17px;
+  margin: 0 0 20px;
+  color: var(--blue2);
+}
+
+.section h3 {
+  color: var(--blue2);
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 15px;
+}
+
+.grid.three {
+  grid-template-columns: repeat(3, minmax(0,1fr));
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 14px;
+  outline: none;
+  min-width: 0;
+}
+
+input:focus, select:focus {
+  border-color: var(--blue);
+}
+
+input::placeholder { color: #71869c; }
+
+small, .hint {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.hint { margin-top: 12px; }
+
+.divider {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 22px 0;
+}
+
+.item-card {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 17px;
+  margin-bottom: 13px;
+}
+
+.item-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.item-heading strong {
+  color: var(--blue2);
+  font-size: 14px;
+}
+
+.item-fields {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+}
+
+.item-fields.second {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 12px;
+}
+
+.item-result {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 13px;
+  margin-top: 13px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.item-result strong { color: var(--green); }
+
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 17px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 12px;
+  transition: .2s;
+}
+
+button:hover { opacity: .85; }
+
+.add-btn {
+  background: var(--blue);
+  color: #102033;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.remove-btn {
+  background: #56323a;
+  color: #ffd5d5;
+  padding: 8px 11px;
+}
+
+.primary-btn {
+  background: var(--blue);
+  color: #102033;
+}
+
+.secondary-btn {
+  background: var(--panel2);
+  color: var(--blue2);
+  border: 1px solid var(--border);
+}
+
+.danger-btn {
+  background: #56323a;
+  color: #ffd5d5;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 12px;
+}
+
+.summary-box {
+  background: var(--panel2);
+  padding: 16px;
+  border-radius: 11px;
+}
+
+.summary-box span {
+  color: var(--muted);
+  font-size: 11px;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.summary-box strong {
+  font-size: 19px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.summary-box.highlight {
+  border: 1px solid #628bb4;
+}
+
+.summary-box.highlight strong { color: var(--green); }
+
+.total-box {
+  background: #263e56;
+  border: 1px solid #648cb3;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 15px;
+  text-align: center;
+}
+
+.total-box span {
+  color: var(--blue2);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.total-box strong {
+  display: block;
+  font-size: 32px;
+  margin-top: 8px;
+  color: white;
+}
+
+.receipt {
+  background: #fff;
+  color: #172638;
+  max-width: 550px;
+  margin: auto;
+  padding: 30px;
+  border-radius: 5px;
+  font-family: Arial, sans-serif;
+}
+
+.receipt-header {
+  text-align: center;
+  border-bottom: 2px dashed #b7c3d0;
+  padding-bottom: 18px;
+}
+
+.receipt-header h2 {
+  color: #243f5a;
+  font-size: 21px;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.receipt-header p {
+  color: #63788c;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.receipt-title {
+  text-align: center;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin: 20px 0;
+  font-size: 13px;
+}
+
+.receipt-info {
+  font-size: 12px;
+  line-height: 1.9;
+  margin-bottom: 15px;
+}
+
+.receipt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.receipt-table th {
+  text-align: left;
+  background: #edf3f8;
+  padding: 10px 6px;
+  color: #243f5a;
+}
+
+.receipt-table td {
+  padding: 10px 6px;
+  border-bottom: 1px solid #e3e9ef;
+  overflow-wrap: anywhere;
+}
+
+.receipt-table th:last-child,
+.receipt-table td:last-child {
+  text-align: right;
+}
+
+.receipt-total {
+  text-align: right;
+  margin-top: 20px;
+  border-top: 2px dashed #b7c3d0;
+  padding-top: 15px;
+}
+
+.receipt-total span {
+  display: block;
+  font-size: 11px;
+  color: #63788c;
+  letter-spacing: 2px;
+}
+
+.receipt-total strong {
+  display: block;
+  font-size: 27px;
+  color: #243f5a;
+  margin-top: 7px;
+}
+
+.thankyou {
+  text-align: center;
+  margin-top: 28px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #243f5a;
+}
+
+.receipt-footer {
+  text-align: center;
+  font-size: 10px;
+  color: #718397;
+  margin-top: 10px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+
+.actions button { flex: 1; min-width: 140px; }
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 25px;
+  line-height: 1.8;
+}
+
+@media(max-width: 650px) {
+  body { padding: 20px 10px 35px; }
+  .section { padding: 16px; }
+  .grid, .grid.three { grid-template-columns: 1fr; }
+  .item-fields, .item-fields.second {
+    grid-template-columns: 1fr 1fr;
+  }
+  .item-fields .field:first-child { grid-column: 1 / -1; }
+  .logo { font-size: 23px; }
+  .receipt { padding: 20px 14px; }
+  .summary-box strong { font-size: 16px; }
+}
+
+@media print {
+  body {
+    background: white !important;
+    padding: 0;
+    margin: 0;
+  }
+  body * { visibility: hidden; }
+  #receipt, #receipt * { visibility: visible; }
+  #receipt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="logo">HOSHINGHO</div>
+  <div class="logo-sub">3D PRINTING</div>
+  <div class="tagline">PRECISION • CREATIVITY • QUALITY</div>
+</header>
+
+<!-- BUSINESS DETAILS -->
+<section class="section">
+  <h2>01 — Business & Order Details</h2>
+  <div class="grid">
+    <div class="field">
+      <label>Business Name</label>
+      <input id="businessName" value="HOSHINGHO 3D PRINTING">
+    </div>
+    <div class="field">
+      <label>Customer Name</label>
+      <input id="customerName" placeholder="Walk-in Customer">
+    </div>
+  </div>
+</section>
+
+<!-- FILAMENT -->
+<section class="section">
+  <h2>02 — Filament Information</h2>
+  <div class="grid three">
+    <div class="field">
+      <label>Filament Type</label>
+      <select id="filamentType">
+        <option value="PLA">PLA</option>
+        <option value="PETG">PETG</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Spool Price (₱)</label>
+      <input id="spoolPrice" type="number" min="0" step="0.01" value="850">
+    </div>
+    <div class="field">
+      <label>Spool Weight (grams)</label>
+      <input id="spoolWeight" type="number" min="1" step="1" value="1000">
+    </div>
+  </div>
+  <p class="hint">Set the actual purchase price and weight of your filament spool. The calculator uses these values for every item.</p>
+</section>
+
+<!-- ELECTRICITY -->
+<section class="section">
+  <h2>03 — Electricity Information</h2>
+  <div class="grid three">
+    <div class="field">
+      <label>Printer</label>
+      <input value="Bambu Lab P2S Combo" readonly>
+    </div>
+    <div class="field">
+      <label>Average Power Consumption (Watts)</label>
+      <input id="power" type="number" min="0" step="1" value="200">
+    </div>
+    <div class="field">
+      <label>Electricity Rate (₱ / kWh)</label>
+      <input id="electricityRate" type="number" min="0" step="0.0001" value="15.5903">
+    </div>
+  </div>
+  <p class="hint">200W is only a starting estimate, not guaranteed actual average consumption. Electricity rate is editable. Check your latest electricity bill for accuracy.</p>
+</section>
+
+<!-- ADDITIONAL EXPENSES -->
+<section class="section">
+  <h2>04 — Additional Expenses & Profit</h2>
+  <div class="grid">
+    <div class="field">
+      <label>Packaging (₱ per item)</label>
+      <input id="packaging" type="number" min="0" step="0.01" value="10">
+    </div>
+    <div class="field">
+      <label>Labor (₱ per item)</label>
+      <input id="labor" type="number" min="0" step="0.01" value="20">
+    </div>
+    <div class="field">
+      <label>Maintenance / Other (₱ per item)</label>
+      <input id="maintenance" type="number" min="0" step="0.01" value="5">
+    </div>
+    <div class="field">
+      <label>Profit Markup (%)</label>
+      <input id="markup" type="number" min="0" step="0.1" value="50">
+    </div>
+  </div>
+  <p class="hint">These additional expenses apply to each individual piece. Every product can have its own filament usage and printing time.</p>
+</section>
+
+<!-- ITEMIZED ORDER -->
+<section class="section">
+  <h2>05 — Itemized Customer Order</h2>
+  <p class="hint">Add each different product separately. You can set a different quantity and selling price for every product.</p>
+
+  <div id="itemsContainer"></div>
+
+  <button class="add-btn" onclick="addItem()">+ ADD ANOTHER PRODUCT</button>
+</section>
+
+<!-- COST SUMMARY -->
+<section class="section">
+  <h2>06 — Production Cost & Business Summary</h2>
+
+  <div class="summary-grid">
+    <div class="summary-box">
+      <span>Total Number of Pieces</span>
+      <strong id="totalPieces">0</strong>
+    </div>
+    <div class="summary-box">
+      <span>Total Filament Cost</span>
+      <strong id="totalFilament">₱0.00</strong>
+    </div>
+    <div class="summary-box">
+      <span>Total Electricity Cost</span>
+      <strong id="totalElectricity">₱0.00</strong>
+    </div>
+    <div class="summary-box">
+      <span>Total Additional Expenses</span>
+      <strong id="totalAdditional">₱0.00</strong>
+    </div>
+    <div class="summary-box">
+      <span>Total Production Cost</span>
+      <strong id="totalProduction">₱0.00</strong>
+    </div>
+    <div class="summary-box">
+      <span>Recommended Order Price</span>
+      <strong id="recommendedRevenue">₱0.00</strong>
+    </div>
+    <div class="summary-box">
+      <span>Actual Order Revenue</span>
+      <strong id="totalRevenue">₱0.00</strong>
+    </div>
+    <div class="summary-box highlight">
+      <span>Actual Total Profit</span>
+      <strong id="totalProfit">₱0.00</strong>
+    </div>
+  </div>
+
+  <div class="total-box">
+    <span>TOTAL CUSTOMER ORDER</span>
+    <strong id="grandTotal">₱0.00</strong>
+  </div>
+</section>
+
+<!-- RECEIPT -->
+<section class="section">
+  <h2>07 — Customer Receipt</h2>
+
+  <div class="receipt" id="receipt">
+    <div class="receipt-header">
+      <h2 id="receiptBusiness">HOSHINGHO 3D PRINTING</h2>
+      <p>3D PRINTING • CUSTOM CREATIONS</p>
+    </div>
+
+    <div class="receipt-title">OFFICIAL ORDER RECEIPT</div>
+
+    <div class="receipt-info">
+      <div>Date: <span id="receiptDate"></span></div>
+      <div>Customer: <span id="receiptCustomer">Walk-in Customer</span></div>
+    </div>
+
+    <table class="receipt-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Qty</th>
+          <th>Price</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody id="receiptItems">
+        <tr>
+          <td>Custom 3D Print</td>
+          <td>1</td>
+          <td>₱0.00</td>
+          <td>₱0.00</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="receipt-total">
+      <span>TOTAL AMOUNT</span>
+      <strong id="receiptTotal">₱0.00</strong>
+    </div>
+
+    <div class="thankyou">THANK YOU FOR YOUR PURCHASE!</div>
+    <div class="receipt-footer" id="receiptFooter">HOSHINGHO 3D PRINTING</div>
+  </div>
+
+  <div class="actions">
+    <button class="primary-btn" onclick="saveReceipt()">SAVE RECEIPT PNG</button>
+    <button class="secondary-btn" onclick="printReceipt()">PRINT / SAVE PDF</button>
+  </div>
+</section>
+
+<div class="actions">
+  <button class="danger-btn" onclick="resetCalculator()">RESET CALCULATOR</button>
+</div>
+
+<footer>
+  HOSHINGHO 3D PRINTING<br>
+  Custom 3D Printing • Quality • Precision<br>
+  All production calculations are estimates.
+</footer>
+
+</div>
+
+<script>
+let itemCounter = 0;
+
+const money = value =>
+  "₱" + (Number(value) || 0).toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+const numberValue = id =>
+  Math.max(0, Number(document.getElementById(id).value) || 0);
+
+function addItem(name = "", quantity = 1, price = "", grams = 20, hours = 2) {
+  itemCounter++;
+
+  const card = document.createElement("div");
+  card.className = "item-card";
+  card.dataset.item = itemCounter;
+
+  card.innerHTML = `
+    <div class="item-heading">
+      <strong>PRODUCT #${itemCounter}</strong>
+      <button type="button" class="remove-btn">REMOVE</button>
+    </div>
+
+    <div class="item-fields">
+      <div class="field">
+        <label>Product Name</label>
+        <input class="product-name" placeholder="Example: Keychain" value="${escapeHTML(name)}">
+      </div>
+      <div class="field">
+        <label>Quantity (pcs)</label>
+        <input class="product-qty" type="number" min="1" step="1" value="${quantity}">
+      </div>
+      <div class="field">
+        <label>Selling Price (₱ each)</label>
+        <input class="product-price" type="number" min="0" step="0.01" placeholder="Auto recommended" value="${price}">
+      </div>
+    </div>
+
+    <div class="item-fields second">
+      <div class="field">
+        <label>Filament Used (grams per piece)</label>
+        <input class="product-grams" type="number" min="0" step="0.1" value="${grams}">
+      </div>
+      <div class="field">
+        <label>Printing Time (hours per piece)</label>
+        <input class="product-hours" type="number" min="0" step="0.1" value="${hours}">
+      </div>
+      <div class="field">
+        <label>Recommended Price (₱ each)</label>
+        <input class="recommended-price" readonly value="₱0.00">
+      </div>
+    </div>
+
+    <div class="item-result">
+      <span>Production Cost: <strong class="item-cost">₱0.00</strong></span>
+      <span>Order Subtotal: <strong class="item-subtotal">₱0.00</strong></span>
+      <span>Item Profit: <strong class="item-profit">₱0.00</strong></span>
+    </div>
+  `;
+
+  card.querySelector(".remove-btn").addEventListener("click", () => {
+    if (document.querySelectorAll(".item-card").length <= 1) {
+      alert("At least one product is required.");
+      return;
+    }
+    card.remove();
+    calculate();
+  });
+
+  card.querySelectorAll("input").forEach(input => {
+    input.addEventListener("input", calculate);
+  });
+
+  document.getElementById("itemsContainer").appendChild(card);
+  calculate();
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function calculate() {
+  const spoolPrice = numberValue("spoolPrice");
+  const spoolWeight = numberValue("spoolWeight");
+  const power = numberValue("power");
+  const electricityRate = numberValue("electricityRate");
+  const packaging = numberValue("packaging");
+  const labor = numberValue("labor");
+  const maintenance = numberValue("maintenance");
+  const markup = numberValue("markup") / 100;
+
+  const filamentPerGram = spoolWeight > 0
+    ? spoolPrice / spoolWeight
+    : 0;
+
+  const electricityPerHour = power / 1000 * electricityRate;
+
+  let totalPieces = 0;
+  let totalFilament = 0;
+  let totalElectricity = 0;
+  let totalAdditional = 0;
+  let totalProduction = 0;
+  let totalRevenue = 0;
+  let recommendedRevenue = 0;
+
+  const receiptRows = [];
+
+  document.querySelectorAll(".item-card").forEach(card => {
+    const name = card.querySelector(".product-name").value.trim() || "Custom 3D Print";
+    const quantity = Math.max(1, Math.floor(Number(card.querySelector(".product-qty").value) || 1));
+    const grams = Math.max(0, Number(card.querySelector(".product-grams").value) || 0);
+    const hours = Math.max(0, Number(card.querySelector(".product-hours").value) || 0);
+
+    const filamentCost = grams * filamentPerGram;
+    const electricityCost = hours * electricityPerHour;
+    const additionalCost = packaging + labor + maintenance;
+
+    const costPerPiece = filamentCost + electricityCost + additionalCost;
+    const recommendedPrice = costPerPiece * (1 + markup);
+
+    const priceInput = card.querySelector(".product-price");
+    const customPrice = priceInput.value.trim() !== "";
+    const sellingPrice = customPrice
+      ? Math.max(0, Number(priceInput.value) || 0)
+      : recommendedPrice;
+
+    const subtotal = sellingPrice * quantity;
+    const productionTotal = costPerPiece * quantity;
+    const profit = subtotal - productionTotal;
+    const recommendedTotal = recommendedPrice * quantity;
+
+    card.querySelector(".recommended-price").value = money(recommendedPrice);
+    card.querySelector(".item-cost").textContent = money(costPerPiece);
+    card.querySelector(".item-subtotal").textContent = money(subtotal);
+    card.querySelector(".item-profit").textContent = money(profit);
+
+    totalPieces += quantity;
+    totalFilament += filamentCost * quantity;
+    totalElectricity += electricityCost * quantity;
+    totalAdditional += additionalCost * quantity;
+    totalProduction += productionTotal;
+    totalRevenue += subtotal;
+    recommendedRevenue += recommendedTotal;
+
+    receiptRows.push({
+      name,
+      quantity,
+      price: sellingPrice,
+      subtotal
+    });
+  });
+
+  const totalProfit = totalRevenue - totalProduction;
+
+  document.getElementById("totalPieces").textContent = totalPieces;
+  document.getElementById("totalFilament").textContent = money(totalFilament);
+  document.getElementById("totalElectricity").textContent = money(totalElectricity);
+  document.getElementById("totalAdditional").textContent = money(totalAdditional);
+  document.getElementById("totalProduction").textContent = money(totalProduction);
+  document.getElementById("recommendedRevenue").textContent = money(recommendedRevenue);
+  document.getElementById("totalRevenue").textContent = money(totalRevenue);
+  document.getElementById("totalProfit").textContent = money(totalProfit);
+  document.getElementById("grandTotal").textContent = money(totalRevenue);
+
+  updateReceipt(receiptRows, totalRevenue);
+}
+
+function updateReceipt(rows, total) {
+  const business = document.getElementById("businessName").value.trim()
+    || "HOSHINGHO 3D PRINTING";
+
+  const customer = document.getElementById("customerName").value.trim()
+    || "Walk-in Customer";
+
+  document.getElementById("receiptBusiness").textContent = business;
+  document.getElementById("receiptFooter").textContent = business;
+  document.getElementById("receiptCustomer").textContent = customer;
+
+  const now = new Date();
+  document.getElementById("receiptDate").textContent =
+    now.toLocaleDateString("en-PH", {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
+
+  const tbody = document.getElementById("receiptItems");
+  tbody.innerHTML = "";
+
+  rows.forEach(item => {
+    const tr = document.createElement("tr");
+
+    const name = document.createElement("td");
+    name.textContent = item.name;
+
+    const qty = document.createElement("td");
+    qty.textContent = item.quantity;
+
+    const price = document.createElement("td");
+    price.textContent = money(item.price);
+
+    const subtotal = document.createElement("td");
+    subtotal.textContent = money(item.subtotal);
+
+    tr.append(name, qty, price, subtotal);
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById("receiptTotal").textContent = money(total);
+}
+
+async function saveReceipt() {
+  const receipt = document.getElementById("receipt");
+
+  if (typeof html2canvas === "undefined") {
+    alert("Receipt image library could not load. Check your internet connection or use Print / Save PDF.");
+    return;
+  }
+
+  try {
+    const canvas = await html2canvas(receipt, {
+      scale: 2,
+      backgroundColor: "#ffffff"
+    });
+
+    const link = document.createElement("a");
+    link.download = "HOSHINGHO-Receipt.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  } catch (error) {
+    alert("Could not save the receipt image. Please try Print / Save PDF.");
+  }
+}
+
+function printReceipt() {
+  window.print();
+}
+
+function resetCalculator() {
+  if (!confirm("Reset all order details and calculator settings?")) return;
+
+  document.getElementById("businessName").value = "HOSHINGHO 3D PRINTING";
+  document.getElementById("customerName").value = "";
+  document.getElementById("filamentType").value = "PLA";
+  document.getElementById("spoolPrice").value = 850;
+  document.getElementById("spoolWeight").value = 1000;
+  document.getElementById("power").value = 200;
+  document.getElementById("electricityRate").value = 15.5903;
+  document.getElementById("packaging").value = 10;
+  document.getElementById("labor").value = 20;
+  document.getElementById("maintenance").value = 5;
+  document.getElementById("markup").value = 50;
+
+  document.getElementById("itemsContainer").innerHTML = "";
+  itemCounter = 0;
+  addItem();
+}
+
+[
+  "businessName", "customerName", "spoolPrice", "spoolWeight",
+  "power", "electricityRate", "packaging", "labor",
+  "maintenance", "markup", "filamentType"
+].forEach(id => {
+  document.getElementById(id).addEventListener("input", calculate);
+  document.getElementById(id).addEventListener("change", calculate);
+});
+
+// Start with one product row.
+addItem();
+</script>
+
+</body>
+</html>
